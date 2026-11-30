@@ -71,9 +71,9 @@ export function buildEnvironment(scene) {
   root.add(grid);
 
   for (const [name, detail, x,y,z] of [
-    ['KUZEY ↑','GALERİ',0,2.7,-1.87], ['KUZEY ↑','GEÇİŞ',0,2.7,2.13],
-    ['1,70 m','İNSAN BOYU',2.75,1.34,4.7], ['BATI ←','REFERANS KÜPLERİ',-4.1,2.1,-6.75],
-    ['DOĞU →','REFERANS KÜPLERİ',4.1,2.1,-6.75]
+    ['NORTH ↑','GALLERY',0,2.7,-1.87], ['NORTH ↑','PASSAGE',0,2.7,2.13],
+    ['1.70 m','HUMAN HEIGHT',2.75,1.34,4.7], ['WEST ←','REFERENCE BLOCKS',-4.1,2.1,-6.75],
+    ['EAST →','REFERENCE BLOCKS',4.1,2.1,-6.75]
   ]) {
     const sign = label([name, detail]);
     sign.position.set(toModel(x),toModel(y),toModel(z));
@@ -84,7 +84,7 @@ export function buildEnvironment(scene) {
 }
 
 export async function loadArchitecture(root, url, { unitsToModelMetres = 1 } = {}) {
-  if (!Number.isFinite(unitsToModelMetres) || unitsToModelMetres <= 0) throw new RangeError('Geçerli bir model birim katsayısı gerekli.');
+  if (!Number.isFinite(unitsToModelMetres) || unitsToModelMetres <= 0) throw new RangeError('Enter a valid model unit conversion factor.');
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const { scene } = await new GLTFLoader().loadAsync(url);
   const imported = new THREE.Group();

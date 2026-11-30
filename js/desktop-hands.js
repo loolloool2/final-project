@@ -24,7 +24,7 @@ export class DesktopHands {
     let stream;
     let detector;
     try {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Kamera için HTTPS veya localhost gerekli.');
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access requires HTTPS or localhost.');
       stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: {
         width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }
       } });

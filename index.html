@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WebXR Atölyesi · 1:70</title>
+  <title>WebXR Studio · 1:70</title>
   <link rel="stylesheet" href="./css/style.css">
   <script type="importmap">
   {
@@ -15,15 +15,15 @@
   </script>
 </head>
 <body>
-  <header><a class="brand" href="./">WebXR Atölyesi</a><span class="scale">1:70</span></header>
+  <header><a class="brand" href="./">WebXR Studio</a><span class="scale">1:70</span></header>
   <main>
     <div class="intro">
-      <h1>El hareketleriyle gezin</h1>
-      <p>Quest’te VR’a girin veya masaüstünde kamerayı başlatın.</p>
+      <h1>Explore with hand gestures</h1>
+      <p>Enter VR on Quest or start your webcam on desktop.</p>
     </div>
     <div class="layout">
-      <section class="viewport" id="viewport" aria-label="Üç boyutlu mimari test ortamı">
-        <span class="view-label">Mimari test ortamı</span>
+      <section class="viewport" id="viewport" aria-label="3D architectural test scene">
+        <span class="view-label">Architectural test scene</span>
       </section>
       <aside aria-label="Kontroller ve takip durumu">
         <div class="controls">
@@ -32,35 +32,35 @@
           <button id="stop" disabled>Stop Camera</button>
           <button id="reset" disabled>Reset Position</button>
         </div>
-        <p id="status" class="status" role="status">3D sahne yükleniyor…</p>
+        <p id="status" class="status" role="status">Loading the 3D scene…</p>
         <div id="preview" class="preview" hidden>
-          <video id="video" aria-label="Webcam görüntüsü" muted playsinline></video>
+          <video id="video" aria-label="Webcam preview" muted playsinline></video>
           <canvas id="landmarks" aria-hidden="true"></canvas>
         </div>
-        <h2>Takip durumu</h2>
+        <h2>Tracking status</h2>
         <dl>
-          <div><dt>XR oturumu</dt><dd id="xr-state">Masaüstü</dd></div>
-          <div><dt>El takibi</dt><dd id="hand-state">Kapalı</dd></div>
-          <div><dt>Aktif el</dt><dd id="active-hand">—</dd></div>
-          <div><dt>Aktif pinch</dt><dd id="active-gesture">Yok</dd></div>
-          <div><dt>Yürüme hızı</dt><dd id="walk-speed">0 m/s</dd></div>
-          <div><dt>Dönüş hızı</dt><dd id="turn-speed">0 °/s</dd></div>
-          <div><dt>Model ölçeği</dt><dd>1:70</dd></div>
+          <div><dt>XR session</dt><dd id="xr-state">Desktop</dd></div>
+          <div><dt>Hand tracking</dt><dd id="hand-state">Off</dd></div>
+          <div><dt>Active hand</dt><dd id="active-hand">—</dd></div>
+          <div><dt>Active pinch</dt><dd id="active-gesture">None</dd></div>
+          <div><dt>Walking speed</dt><dd id="walk-speed">0 m/s</dd></div>
+          <div><dt>Turn speed</dt><dd id="turn-speed">0 °/s</dd></div>
+          <div><dt>Model scale</dt><dd>1:70</dd></div>
           <div><dt>FPS</dt><dd id="fps">—</dd></div>
         </dl>
-        <h2>Jestler</h2>
+        <h2>Gestures</h2>
         <ul class="gestures">
-          <li><span>Başparmak + işaret</span><strong>İleri</strong></li>
-          <li><span>Başparmak + serçe</span><strong>Sağa</strong></li>
-          <li><span>Başparmak + yüzük</span><strong>Sola</strong></li>
+          <li><span>Thumb + index finger</span><strong>Forward</strong></li>
+          <li><span>Thumb + pinky</span><strong>Turn right</strong></li>
+          <li><span>Thumb + ring finger</span><strong>Turn left</strong></li>
         </ul>
-        <p class="hint">Bir hareketi sürdürmek için parmakları bitişik tutun. Bıraktığınızda hareket durur.</p>
+        <p class="hint">Hold the pinch to keep moving. Release it to stop.</p>
       </aside>
     </div>
   </main>
   <script type="module">
     import('./js/main.js').catch(error => {
-      document.getElementById('status').textContent = 'Uygulama başlatılamadı. WebGL 2 ve CDN erişimini kontrol edin.';
+      document.getElementById('status').textContent = 'Could not start the app. Check WebGL 2 support and access to the CDN.';
       console.error(error);
     });
   </script>

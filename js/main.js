@@ -30,9 +30,9 @@ if (model) {
     const url = new URL(model, document.baseURI);
     const modelDirectory = new URL('./assets/models/', document.baseURI);
     if (url.origin !== modelDirectory.origin || !url.pathname.startsWith(modelDirectory.pathname)
-      || !/\.(glb|gltf)$/i.test(url.pathname)) throw new Error('Model yolu assets/models/ altında olmalı.');
+      || !/\.(glb|gltf)$/i.test(url.pathname)) throw new Error('The model must be inside assets/models/.');
     loadArchitecture(modelRoot, url.href, { unitsToModelMetres: Number(params.get('units') ?? 1) })
-      .catch(error => { modelError = 'Model yüklenemedi. ' + error.message; });
+      .catch(error => { modelError = 'Could not load the model. ' + error.message; });
   } catch (error) { modelError = error.message; }
 }
 
@@ -43,7 +43,7 @@ hud.visible = false;
 rig.add(hud);
 const hudOffset = new THREE.Vector3(.24, -.20, -.8);
 const colors = { idle: '#f3d9a7', walk: '#b6f6d7', left: '#86cafd', right: '#f6aa7e' };
-const labels = { idle: 'Yok', walk: 'İşaret · ileri', left: 'Yüzük · sol', right: 'Serçe · sağ' };
+const labels = { idle: 'None', walk: 'Index · forward', left: 'Ring · left', right: 'Pinky · right' };
 
 const gestures = new GestureEngine();
 const desktop = new DesktopHands($('video'), $('landmarks'));
@@ -86,7 +86,7 @@ const xr = new XRManager(renderer, () => {
   buttons();
 }, () => {
   displayedMode = false;
-  notice = 'VR oturumu kapandı. Webcam’i yeniden başlatabilirsiniz.';
+  notice = 'VR session ended. You can restart the webcam.';
   hud.visible = false;
   reset();
   queueMicrotask(resize);
@@ -106,7 +106,7 @@ $('vr').onclick = async () => {
   const attempt = xr.enter();
   buttons();
   try { await attempt; }
-  catch (error) { notice = 'VR başlatılamadı. ' + error.message; }
+  catch (error) { notice = 'Could not enter VR. ' + error.message; }
   finally { buttons(); }
 };
 $('start').onclick = async () => {
@@ -117,14 +117,14 @@ $('start').onclick = async () => {
   const timeout = setTimeout(() => {
     if (cameraRequest !== request) return;
     stopCamera();
-    notice = 'Webcam başlatma süresi doldu. Kamera iznini ve internet bağlantısını kontrol edip yeniden deneyin.';
+    notice = 'Webcam startup timed out. Check camera permissions and your internet connection, then try again.';
   }, 30_000);
   try {
-    if (await desktop.start(() => { stopCamera(); notice = 'Webcam bağlantısı kesildi.'; })) $('preview').hidden = false;
+    if (await desktop.start(() => { stopCamera(); notice = 'The webcam disconnected.'; })) $('preview').hidden = false;
   } catch (error) {
     notice = error.name === 'NotAllowedError'
-      ? 'Kamera izni reddedildi. Tarayıcının site izinlerini kontrol edin.'
-      : 'Webcam takibi başlatılamadı. ' + error.message;
+      ? 'Camera permission was denied. Check your browser’s site permissions.'
+      : 'Could not start webcam tracking. ' + error.message;
   } finally {
     clearTimeout(timeout);
     if (cameraRequest === request) cameraRequest = null;
@@ -137,20 +137,20 @@ $('reset').onclick = reset;
 function updateStatus(hands, command, fps) {
   const active = displayedMode;
   const hasXRHand = active && [...(xr.session?.inputSources ?? [])].some(input => input.hand);
-  $('xr-state').textContent = active ? (xr.floor ? 'VR · local-floor' : 'VR · local') : xr.pending ? 'Başlatılıyor' : 'Masaüstü';
-  $('hand-state').textContent = hands.length ? hands.length + ' el izleniyor' : active || desktop.detector ? 'El bekleniyor' : cameraRequest ? 'Başlatılıyor' : 'Kapalı';
-  $('active-hand').textContent = command.hand?.replace(/^left/, 'Sol').replace(/^right/, 'Sağ') ?? '—';
+  $('xr-state').textContent = active ? (xr.floor ? 'VR · local-floor' : 'VR · local') : xr.pending ? 'Starting' : 'Desktop';
+  $('hand-state').textContent = hands.length ? hands.length + (hands.length === 1 ? ' hand tracked' : ' hands tracked') : active || desktop.detector ? 'Waiting for hands' : cameraRequest ? 'Starting' : 'Off';
+  $('active-hand').textContent = command.hand?.replace(/^left/, 'Left').replace(/^right/, 'Right') ?? '—';
   $('active-gesture').textContent = labels[command.action];
   $('walk-speed').textContent = (command.action === Gesture.WALK ? WALK_SPEED : 0) + ' m/s';
   $('turn-speed').textContent = (command.action === Gesture.LEFT || command.action === Gesture.RIGHT
     ? Math.round(THREE.MathUtils.radToDeg(TURN_SPEED)) : 0) + ' °/s';
   $('fps').textContent = Math.round(fps);
   $('status').textContent = notice || modelError ||
-    (active && !hasXRHand ? 'WebXR el girişi yok. Quest’te el takibini açın ve kontrolcüleri bırakın.'
-      : active ? 'Quest el takibi açık.'
-      : cameraRequest ? 'Kamera izni ve el modeli bekleniyor…'
-      : desktop.detector ? 'Webcam takibi açık.'
-      : xrSupported ? 'VR veya webcam ile başlayın.' : 'Bu tarayıcıda immersive VR kullanılamıyor. Webcam modunu kullanabilirsiniz.');
+    (active && !hasXRHand ? 'No WebXR hand input. Enable hand tracking on Quest and put down the controllers.'
+      : active ? 'Quest hand tracking is active.'
+      : cameraRequest ? 'Waiting for camera permission and the hand tracking model…'
+      : desktop.detector ? 'Webcam hand tracking is active.'
+      : xrSupported ? 'Enter VR or start the webcam.' : 'Immersive VR is unavailable in this browser. You can use webcam mode.');
 }
 
 let last = null, lastStatus = -Infinity, fps = 60;
@@ -164,7 +164,7 @@ renderer.setAnimationLoop((now, frame) => {
     if (displayedMode) hands = readXRHands(frame, renderer.xr.getReferenceSpace());
     else {
       try { hands = desktop.update(now); }
-      catch (error) { stopCamera(); notice = 'El takibi durdu. ' + error.message; }
+      catch (error) { stopCamera(); notice = 'Hand tracking stopped. ' + error.message; }
     }
   }
   const command = gestures.update(hands);
