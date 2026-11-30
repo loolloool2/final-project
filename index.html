@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebXR Atölyesi · 1:70</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header><a class="brand" href="./">WebXR Atölyesi</a><span class="scale">1:70</span></header>
+  <main>
+    <div class="intro">
+      <h1>El hareketleriyle gezin</h1>
+      <p>Quest’te VR’a girin veya masaüstünde kamerayı başlatın.</p>
+    </div>
+    <div class="layout">
+      <section class="viewport" id="viewport" aria-label="Üç boyutlu mimari test ortamı">
+        <span class="view-label">Mimari test ortamı</span>
+      </section>
+      <aside aria-label="Kontroller ve takip durumu">
+        <div class="controls">
+          <button id="vr" disabled>Enter VR</button>
+          <button id="start" disabled>Start Camera</button>
+          <button id="stop" disabled>Stop Camera</button>
+          <button id="reset" disabled>Reset Position</button>
+        </div>
+        <p id="status" class="status" role="status">3D sahne yükleniyor…</p>
+        <div id="preview" class="preview" hidden>
+          <video id="video" aria-label="Webcam görüntüsü" muted playsinline></video>
+          <canvas id="landmarks" aria-hidden="true"></canvas>
+        </div>
+        <h2>Takip durumu</h2>
+        <dl>
+          <div><dt>XR oturumu</dt><dd id="xr-state">Masaüstü</dd></div>
+          <div><dt>El takibi</dt><dd id="hand-state">Kapalı</dd></div>
+          <div><dt>Aktif el</dt><dd id="active-hand">—</dd></div>
+          <div><dt>Aktif pinch</dt><dd id="active-gesture">Yok</dd></div>
+          <div><dt>Yürüme hızı</dt><dd id="walk-speed">0 m/s</dd></div>
+          <div><dt>Dönüş hızı</dt><dd id="turn-speed">0 °/s</dd></div>
+          <div><dt>Model ölçeği</dt><dd>1:70</dd></div>
+          <div><dt>FPS</dt><dd id="fps">—</dd></div>
+        </dl>
+        <h2>Jestler</h2>
+        <ul class="gestures">
+          <li><span>Başparmak + işaret</span><strong>İleri</strong></li>
+          <li><span>Başparmak + serçe</span><strong>Sağa</strong></li>
+          <li><span>Başparmak + yüzük</span><strong>Sola</strong></li>
+        </ul>
+        <p class="hint">Bir hareketi sürdürmek için parmakları bitişik tutun. Bıraktığınızda hareket durur.</p>
+      </aside>
+    </div>
+  </main>
+  <script type="module">
+    import('./js/main.js').catch(error => {
+      document.getElementById('status').textContent = 'Uygulama başlatılamadı. WebGL 2 ve CDN erişimini kontrol edin.';
+      console.error(error);
+    });
+  </script>
+</body>
+</html>
